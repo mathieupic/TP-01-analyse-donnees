@@ -47,13 +47,7 @@ def mots_communs(mots_par_auteur):
         Un ``set`` : l'intersection des vocabulaires. Il est vide si aucun
         auteur n'est fourni.
     """
-    vocabulaires = [set(mots) for mots in mots_par_auteur.values()]
-    if not vocabulaires:
-        return set()
-    communs = vocabulaires[0]
-    for vocabulaire in vocabulaires[1:]:
-        communs = communs & vocabulaire
-    return communs
+    return set.intersection(*map(set, mots_par_auteur.values())) if mots_par_auteur else set()
 
 
 def classer_auteurs_par_mot(mots_par_auteur, mot):
