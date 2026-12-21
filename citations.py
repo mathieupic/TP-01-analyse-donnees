@@ -13,7 +13,6 @@ Exécution depuis le dossier du TP : ``python citations.py``.
 """
 
 import os
-import re
 import sys
 from collections import Counter
 from pathlib import Path
@@ -58,7 +57,7 @@ def recuperer_citations(auteur, nombre=NB_CITATIONS):
 
 def decouper_en_mots(texte):
     """Rend la liste des mots de ``texte`` en minuscules, sans ponctuation."""
-    return re.findall(r"\w+", texte.lower())
+    return "".join(c if c.isalnum() or c == "_" else " " for c in texte.lower()).split()
 
 
 def classer_par_frequence(compteur, seuil_minimum=1):
