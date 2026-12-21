@@ -15,6 +15,7 @@ Exécution depuis le dossier du TP : ``python citations.py``.
 import os
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 
 DOSSIER_HORS_LIGNE = Path(__file__).resolve().parent / "citations-hors-ligne"
@@ -60,21 +61,6 @@ def decouper_en_mots(texte):
     return re.findall(r"\w+", texte.lower())
 
 
-def compter_occurrences(elements):
-    """Compte combien de fois chaque élément apparaît.
-
-    Args:
-        elements: itérable d'éléments hachables (mots, titres...).
-
-    Returns:
-        Un dictionnaire ``{élément: nombre d'occurrences}``.
-    """
-    compteur = {}
-    for element in elements:
-        compteur[element] = compteur.get(element, 0) + 1
-    return compteur
-
-
 def classer_par_frequence(compteur, seuil_minimum=1):
     """Trie un compteur par fréquence décroissante, en appliquant un seuil.
 
@@ -82,7 +68,7 @@ def classer_par_frequence(compteur, seuil_minimum=1):
     résultat soit identique d'une exécution à l'autre.
 
     Args:
-        compteur: dictionnaire ``{élément: nombre d'occurrences}``.
+        compteur: compteur ``Counter`` des occurrences.
         seuil_minimum: les éléments présents moins de fois sont écartés.
 
     Returns:
@@ -99,7 +85,7 @@ def inventorier_titres(citations):
     Les citations sans livre d'origine (champ vide) sont ignorées.
     """
     titres = (citation["book"].lower().strip() for citation in citations)
-    return classer_par_frequence(compter_occurrences(titre for titre in titres if titre))
+    return classer_par_frequence(Counter(titre for titre in titres if titre))
 
 
 def inventorier_mots(citations, seuil_minimum=SEUIL_MOTS):
@@ -109,7 +95,7 @@ def inventorier_mots(citations, seuil_minimum=SEUIL_MOTS):
     """
     mots = (mot for citation in citations
             for mot in decouper_en_mots(citation["quote"]))
-    return classer_par_frequence(compter_occurrences(mots), seuil_minimum)
+    return classer_par_frequence(Counter(mots), seuil_minimum)
 
 
 def afficher_inventaire(titre, inventaire):

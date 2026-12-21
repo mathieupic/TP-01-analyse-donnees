@@ -10,8 +10,9 @@ Exécution depuis le dossier du TP : ``python auteurs.py``.
 """
 
 import csv
+from collections import Counter
 
-from citations import (classer_par_frequence, compter_occurrences,
+from citations import (classer_par_frequence,
                        decouper_en_mots, recuperer_citations)
 
 AUTEURS = (
@@ -62,7 +63,7 @@ def classer_auteurs_par_mot(mots_par_auteur, mot):
         Une liste de tuples ``(auteur, occurrences)``. Un auteur qui n'emploie
         jamais le mot y figure avec 0.
     """
-    compteur = {auteur: compter_occurrences(mots).get(mot, 0)
+    compteur = {auteur: Counter(mots).get(mot, 0)
                 for auteur, mots in mots_par_auteur.items()}
     return classer_par_frequence(compteur, seuil_minimum=0)
 
