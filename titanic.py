@@ -21,7 +21,7 @@ demandé : il reproduit l'attendu (canot 13, 39 passagers).
 
 import csv
 import math
-
+from collections import defaultdict
 FICHIER = "data/titanic_survival.csv"
 
 
@@ -50,14 +50,12 @@ def pourcentage_survie_par_classe(passagers):
     Args:
         passagers: liste de dictionnaires issus de ``lire_passagers``.
     """
-    effectifs = {}
-    survivants = {}
+    totaux = defaultdict(lambda: [0, 0])
     for passager in passagers:
-        classe = passager["pclass"]
-        effectifs[classe] = effectifs.get(classe, 0) + 1
-        survivants[classe] = survivants.get(classe, 0) + int(passager["survived"])
-    return {classe: 100 * survivants[classe] / effectifs[classe]
-            for classe in sorted(effectifs)}
+        total = totaux[passager["pclass"]]
+        total[0] += 1
+        total[1] += int(passager["survived"])
+    return {classe: 100 * total[1] / total[0] for classe, total in sorted(totaux.items())}
 
 
 def compter_canots(passagers, decouper=False):
