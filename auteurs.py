@@ -32,13 +32,21 @@ COLONNES_CLASSEMENT = ("auteur", f"nombre d'occurrences du mot '{MOT_CIBLE}'")
 
 
 def lister_mots(citations):
-    """Rend la liste de tous les mots (avec répétitions) des citations."""
+    """Liste tous les mots des citations.
+
+    Args:
+        citations: liste de dictionnaires aux clés ``quote``, ``book`` et
+            ``author``.
+
+    Returns:
+        La liste de tous les mots, en minuscules, avec répétitions.
+    """
     return [mot for citation in citations
             for mot in decouper_en_mots(citation["quote"])]
 
 
 def mots_communs(mots_par_auteur):
-    """Rend l'ensemble des mots présents chez TOUS les auteurs.
+    """Détermine les mots présents chez TOUS les auteurs.
 
     Args:
         mots_par_auteur: dictionnaire ``{auteur: liste de mots}``.
@@ -53,6 +61,10 @@ def mots_communs(mots_par_auteur):
 def classer_auteurs_par_mot(mots_par_auteur, mot):
     """Classe les auteurs par nombre d'occurrences de ``mot``, décroissant.
 
+    Args:
+        mots_par_auteur: dictionnaire ``{auteur: liste de mots}``.
+        mot: mot recherché, en minuscules.
+
     Returns:
         Une liste de tuples ``(auteur, occurrences)``. Un auteur qui n'emploie
         jamais le mot y figure avec 0.
@@ -63,7 +75,15 @@ def classer_auteurs_par_mot(mots_par_auteur, mot):
 
 
 def ecrire_classement(classement, chemin=FICHIER_CLASSEMENT):
-    """Écrit le classement dans un CSV à deux colonnes."""
+    """Écrit le classement dans un CSV à deux colonnes.
+
+    Args:
+        classement: liste de tuples ``(auteur, occurrences)``.
+        chemin: chemin du fichier CSV à écrire.
+
+    Returns:
+        None : le résultat est écrit dans le fichier ``chemin``.
+    """
     with open(chemin, "w", encoding="utf-8", newline="") as fichier:
         ecrivain = csv.writer(fichier)
         ecrivain.writerow(COLONNES_CLASSEMENT)

@@ -56,7 +56,17 @@ def recuperer_citations(auteur, nombre=NB_CITATIONS):
 
 
 def decouper_en_mots(texte):
-    """Rend la liste des mots de ``texte`` en minuscules, sans ponctuation."""
+    """Découpe un texte en mots en minuscules, sans ponctuation.
+
+    Seuls les lettres, chiffres et ``_`` sont conservés ; tout autre
+    caractère sert de séparateur.
+
+    Args:
+        texte: texte à découper.
+
+    Returns:
+        La liste des mots de ``texte``, en minuscules, avec répétitions.
+    """
     return "".join(c if c.isalnum() or c == "_" else " " for c in texte.lower()).split()
 
 
@@ -82,6 +92,14 @@ def inventorier_titres(citations):
     """Classe les titres de livres par fréquence décroissante.
 
     Les citations sans livre d'origine (champ vide) sont ignorées.
+
+    Args:
+        citations: liste de dictionnaires aux clés ``quote``, ``book`` et
+            ``author``.
+
+    Returns:
+        Une liste de tuples ``(titre en minuscules, occurrences)``,
+        décroissante.
     """
     titres = (citation["book"].lower().strip() for citation in citations)
     return classer_par_frequence(Counter(titre for titre in titres if titre))
@@ -91,6 +109,15 @@ def inventorier_mots(citations, seuil_minimum=SEUIL_MOTS):
     """Classe les mots des citations par fréquence décroissante.
 
     Les mots présents moins de ``seuil_minimum`` fois ne sont pas rendus.
+
+    Args:
+        citations: liste de dictionnaires aux clés ``quote``, ``book`` et
+            ``author``.
+        seuil_minimum: nombre minimal d'occurrences pour qu'un mot soit
+            retenu.
+
+    Returns:
+        Une liste de tuples ``(mot, occurrences)``, décroissante.
     """
     mots = (mot for citation in citations
             for mot in decouper_en_mots(citation["quote"]))
@@ -98,7 +125,15 @@ def inventorier_mots(citations, seuil_minimum=SEUIL_MOTS):
 
 
 def afficher_inventaire(titre, inventaire):
-    """Affiche un inventaire sur deux colonnes alignées."""
+    """Affiche un inventaire sur deux colonnes alignées.
+
+    Args:
+        titre: intitulé affiché avant l'inventaire.
+        inventaire: liste de tuples ``(élément, occurrences)``.
+
+    Returns:
+        None : le résultat est écrit sur la sortie standard.
+    """
     print(f"\n{titre}")
     for element, nombre in inventaire:
         print(f"  {element:<50} {nombre:>3}")
