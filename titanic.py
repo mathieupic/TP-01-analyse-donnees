@@ -21,7 +21,7 @@ demandé : il reproduit l'attendu (canot 13, 39 passagers).
 
 import csv
 import math
-from collections import defaultdict
+from collections import Counter, defaultdict
 FICHIER = "data/titanic_survival.csv"
 
 
@@ -40,7 +40,7 @@ def lire_passagers(chemin=FICHIER):
 
 def age_moyen(passagers):
     """Rend l'âge moyen des passagers dont l'âge est connu, ou None si aucun."""
-    ages = [float(p["age"]) for p in passagers if p["age"].strip()]
+    ages = [float(passager["age"]) for passager in passagers if passager["age"].strip()]
     return sum(ages) / len(ages) if ages else None
 
 
@@ -52,10 +52,10 @@ def pourcentage_survie_par_classe(passagers):
     """
     totaux = defaultdict(lambda: [0, 0])
     for passager in passagers:
-        total = totaux[passager["pclass"]]
-        total[0] += 1
-        total[1] += int(passager["survived"])
-    return {classe: 100 * total[1] / total[0] for classe, total in sorted(totaux.items())}
+        totaux[passager["pclass"]][0] += 1
+        totaux[passager["pclass"]][1] += int(passager["survived"])
+    return {classe: 100 * total[1] / total[0]
+            for classe, total in sorted(totaux.items())}
 
 
 def compter_canots(passagers, decouper=False):
@@ -67,15 +67,11 @@ def compter_canots(passagers, decouper=False):
             sinon la valeur est comptée telle qu'écrite dans le fichier.
 
     Returns:
-        Un dictionnaire ``{canot: nombre de passagers}``.
+        Un ``Counter`` de forme ``{canot: nombre de passagers}``.
     """
-    compteur = {}
-    for passager in passagers:
-        case = passager["boat"].strip()
-        for canot in (case.split() if decouper else [case]):
-            if canot:
-                compteur[canot] = compteur.get(canot, 0) + 1
-    return compteur
+    return Counter(canot for passager in passagers
+                         for canot in (passager["boat"].strip().split()
+                         if decouper else [passager["boat"].strip()]) if canot)
 
 
 def canot_le_plus_utilise(compteur):

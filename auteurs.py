@@ -42,7 +42,7 @@ def lister_mots(citations):
         La liste de tous les mots, en minuscules, avec répétitions.
     """
     return [mot for citation in citations
-            for mot in decouper_en_mots(citation["quote"])]
+                for mot in decouper_en_mots(citation["quote"])]
 
 
 def mots_communs(mots_par_auteur):
@@ -69,9 +69,9 @@ def classer_auteurs_par_mot(mots_par_auteur, mot):
         Une liste de tuples ``(auteur, occurrences)``. Un auteur qui n'emploie
         jamais le mot y figure avec 0.
     """
-    compteur = {auteur: Counter(mots).get(mot, 0)
-                for auteur, mots in mots_par_auteur.items()}
-    return classer_par_frequence(compteur, seuil_minimum=0)
+    return classer_par_frequence({auteur: Counter(mots).get(mot, 0)
+                                 for auteur, mots in mots_par_auteur.items()},
+                                 seuil_minimum=0)
 
 
 def ecrire_classement(classement, chemin=FICHIER_CLASSEMENT):

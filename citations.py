@@ -67,7 +67,8 @@ def decouper_en_mots(texte):
     Returns:
         La liste des mots de ``texte``, en minuscules, avec répétitions.
     """
-    return "".join(c if c.isalnum() or c == "_" else " " for c in texte.lower()).split()
+    return "".join(c if c.isalnum() or c == "_" else " "
+                     for c in texte.lower()).split()
 
 
 def classer_par_frequence(compteur, seuil_minimum=1):
@@ -83,9 +84,9 @@ def classer_par_frequence(compteur, seuil_minimum=1):
     Returns:
         Une liste de tuples ``(élément, occurrences)``, décroissante.
     """
-    retenus = [(element, nombre) for element, nombre in compteur.items()
-               if nombre >= seuil_minimum]
-    return sorted(retenus, key=lambda couple: (-couple[1], couple[0]))
+    return sorted(((element, nombre) for element, nombre in compteur.items()
+                  if nombre >= seuil_minimum),
+                  key=lambda couple: (-couple[1], couple[0]))
 
 
 def inventorier_titres(citations):
@@ -101,8 +102,9 @@ def inventorier_titres(citations):
         Une liste de tuples ``(titre en minuscules, occurrences)``,
         décroissante.
     """
-    titres = (citation["book"].lower().strip() for citation in citations)
-    return classer_par_frequence(Counter(titre for titre in titres if titre))
+    return classer_par_frequence(Counter(titre for titre in (citation["book"].lower().strip()
+                                               for citation in citations)
+                                               if titre))
 
 
 def inventorier_mots(citations, seuil_minimum=SEUIL_MOTS):
@@ -119,9 +121,9 @@ def inventorier_mots(citations, seuil_minimum=SEUIL_MOTS):
     Returns:
         Une liste de tuples ``(mot, occurrences)``, décroissante.
     """
-    mots = (mot for citation in citations
-            for mot in decouper_en_mots(citation["quote"]))
-    return classer_par_frequence(Counter(mots), seuil_minimum)
+    return classer_par_frequence(Counter(mot for citation in citations
+                                             for mot in decouper_en_mots(citation["quote"])),
+                                         seuil_minimum)
 
 
 def afficher_inventaire(titre, inventaire):
